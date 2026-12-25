@@ -1,0 +1,77 @@
+cd ~/COINEDIN
+python - <<'PY'
+import json
+from pathlib import Path
+import urllib.request
+import urllib.error
+
+try:
+    from cdp.auth.utils.jwt import generate_jwt, JwtOptions
+except ImportError:
+    print("CDP SDK IMPORT FAILED")
+    raise SystemExit
+
+host = "api.cdp.coinbase.com"
+path = "/platform/v2/evm/accounts"
+
+for file in Path(".").glob("cdp_api_key*.json"):
+    print("\nTesting:", file.name)
+    try:
+        data = json.loads(file.read_text())
+        token = generate_jwt(JwtOptions(
+            api_key_id=data["id"],
+            api_key_secret=data["privateKey"],
+            request_method="GET",
+            request_host=host,
+            request_path=path
+        ))
+        req = urllib.request.Request(
+            "https://" + host + path,
+            headers={"Authorization": "Bearer " + token}
+        )
+        with urllib.request.urlopen(req, timeout=15) as r:
+            print("AUTHENTICATION SUCCESS")
+            print("HTTP:", r.status)
+    except urllib.error.HTTPError as e:
+        print("HTTP ERROR:", e.code)
+    except Exception as e:
+        print("ERROR:", type(e).__name__)
+PYcd ~/COINEDIN
+python - <<'PY'
+import json
+from pathlib import Path
+import urllib.request
+import urllib.error
+
+try:
+    from cdp.auth.utils.jwt import generate_jwt, JwtOptions
+except ImportError:
+    print("CDP SDK IMPORT FAILED")
+    raise SystemExit
+
+host = "api.cdp.coinbase.com"
+path = "/platform/v2/evm/accounts"
+
+for file in Path(".").glob("cdp_api_key*.json"):
+    print("\nTesting:", file.name)
+    try:
+        data = json.loads(file.read_text())
+        token = generate_jwt(JwtOptions(
+            api_key_id=data["id"],
+            api_key_secret=data["privateKey"],
+            request_method="GET",
+            request_host=host,
+            request_path=path
+        ))
+        req = urllib.request.Request(
+            "https://" + host + path,
+            headers={"Authorization": "Bearer " + token}
+        )
+        with urllib.request.urlopen(req, timeout=15) as r:
+            print("AUTHENTICATION SUCCESS")
+            print("HTTP:", r.status)
+    except urllib.error.HTTPError as e:
+        print("HTTP ERROR:", e.code)
+    except Exception as e:
+        print("ERROR:", type(e).__name__)
+PY
